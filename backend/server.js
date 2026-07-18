@@ -11,10 +11,31 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middleware
+const allowedOrigins = [
+  'http://localhost:5173',
+  process.env.FRONTEND_URL
+].filter(Boolean);
+
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+  origin: function (origin, callback) {
+    // Allow requests with no origin (like mobile apps, curl, or diagnostic scripts)
+    if (!origin) return callback(null, true);
+    
+    const normalizedOrigin = origin.replace(/\/$/, '');
+    const isAllowed = 
+      process.env.FRONTEND_URL === '*' || 
+      allowedOrigins.some(o => o.replace(/\/$/, '') === normalizedOrigin);
+
+    if (isAllowed) {
+      return callback(null, true);
+    } else {
+      console.warn(`CORS blocked request from origin: ${origin}`);
+      return callback(new Error('Blocked by CORS policy'));
+    }
+  },
   credentials: true
 }));
+
 app.use(express.json({ limit: '10mb' })); // allow larger code files if uploaded
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
