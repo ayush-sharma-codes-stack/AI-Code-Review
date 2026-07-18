@@ -18,23 +18,29 @@ const allowedOrigins = [
 
 app.use(cors({
   origin: function (origin, callback) {
-    // Allow requests with no origin (like mobile apps, curl, or diagnostic scripts)
+    // Allow requests with no origin (like mobile apps, curl, or local diagnostic tests)
     if (!origin) return callback(null, true);
     
     const normalizedOrigin = origin.replace(/\/$/, '');
+    
+    // Auto-allow localhost, Vercel subdomains, and Render subdomains
     const isAllowed = 
       process.env.FRONTEND_URL === '*' || 
-      allowedOrigins.some(o => o.replace(/\/$/, '') === normalizedOrigin);
+      allowedOrigins.some(o => o.replace(/\/$/, '') === normalizedOrigin) ||
+      normalizedOrigin.endsWith('.vercel.app') ||
+      normalizedOrigin.endsWith('.onrender.com') ||
+      /^http:\/\/localhost:\d+$/.test(normalizedOrigin);
 
     if (isAllowed) {
       return callback(null, true);
     } else {
       console.warn(`CORS blocked request from origin: ${origin}`);
-      return callback(new Error('Blocked by CORS policy'));
+      return callback(null, false); // Safe CORS denial, prevents 500 errors
     }
   },
   credentials: true
 }));
+
 
 app.use(express.json({ limit: '10mb' })); // allow larger code files if uploaded
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
