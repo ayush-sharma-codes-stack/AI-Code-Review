@@ -1,0 +1,73 @@
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+const { getDb } = require('./db');
+
+const authRoutes = require('./routes/auth');
+const reviewsRoutes = require('./routes/reviews');
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+// Middleware
+app.use(cors({
+  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+  credentials: true
+}));
+app.use(express.json({ limit: '10mb' })); // allow larger code files if uploaded
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/reviews', reviewsRoutes);
+
+// Health Check / Diagnostics endpoint
+app.get('/api/health', async (req, res) => {
+  try {
+    const db = await getDb();
+    const testQuery = await db.get('SELECT 1 + 1 AS result');
+    res.json({ 
+      status: 'healthy', 
+      database: testQuery.result === 2 ? 'connected' : 'error',
+      linters: {
+        eslint: 'ready',
+        pylint: 'checked-at-run'
+      }
+    });
+  } catch (error) {
+    console.error('Health check failed:', error);
+    res.status(500).json({ status: 'unhealthy', error: error.message });
+  }
+});
+
+// Serve frontend build static files in production if needed
+// (But for development, we will run the React dev server)
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(path.join(__dirname, '../frontend/dist')));
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, '../frontend/dist/index.html'));
+  });
+}
+
+// Start Server after DB check
+async function startServer() {
+  try {
+    console.log('Verifying SQLite connection...');
+    await getDb();
+    
+    app.listen(PORT, () => {
+      console.log(`========================================`);
+      console.log(` AI CODE REVIEW SERVER RUNNING`);
+      console.log(` Port: ${PORT}`);
+      console.log(` Environment: ${process.env.NODE_ENV || 'development'}`);
+      console.log(` URL: http://localhost:${PORT}`);
+      console.log(`========================================`);
+    });
+  } catch (err) {
+    console.error('Fatal: Failed to start the server due to database issue:', err);
+    process.exit(1);
+  }
+}
+
+startServer();

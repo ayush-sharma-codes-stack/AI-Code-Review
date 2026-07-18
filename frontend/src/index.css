@@ -1,0 +1,74 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@import "tailwindcss";
+
+
+:root {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background-color: #080c14; /* Deep premium space-dark background */
+  color: #f3f4f6;
+  min-height: 100vh;
+}
+
+/* Reset root layout that was default */
+#root {
+  all: unset;
+  display: block;
+}
+
+/* Custom Scrollbar for modern look */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* Glassmorphism panel styling */
+.glass-panel {
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.glass-panel-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-panel-hover:hover {
+  background: rgba(15, 23, 42, 0.8);
+  border-color: rgba(139, 92, 246, 0.3); /* Purple glow border */
+  box-shadow: 0 10px 25px -10px rgba(139, 92, 246, 0.15);
+}
+
+/* Animated gradient backgrounds */
+@keyframes flow-gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.glow-gradient {
+  background: linear-gradient(135deg, #4f46e5, #8b5cf6, #ec4899, #3b82f6);
+  background-size: 300% 300%;
+  animation: flow-gradient 15s ease infinite;
+}
+
+/* Monaco editor styles and custom line-highlight */
+.monaco-editor {
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
