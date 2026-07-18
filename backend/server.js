@@ -44,11 +44,26 @@ app.get('/api/health', async (req, res) => {
 // Serve frontend build static files in production if needed
 // (But for development, we will run the React dev server)
 if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.join(__dirname, '../frontend/dist')));
-  app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, '../frontend/dist/index.html'));
-  });
+  const fs = require('fs');
+  const distPath = path.join(__dirname, '../frontend/dist');
+  
+  if (fs.existsSync(distPath)) {
+    app.use(express.static(distPath));
+    app.get('*', (req, res) => {
+      res.sendFile(path.join(distPath, 'index.html'));
+    });
+  } else {
+    // API-only mode (when frontend is hosted on Vercel)
+    app.get('/', (req, res) => {
+      res.json({ 
+        status: 'online', 
+        message: 'AI Code Review Assistant API is running in production mode (decoupled).',
+        endpoints: ['/api/auth', '/api/reviews']
+      });
+    });
+  }
 }
+
 
 // Start Server after DB check
 async function startServer() {
