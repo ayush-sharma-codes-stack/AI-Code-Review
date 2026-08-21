@@ -90,3 +90,26 @@ A full-stack web application that performs automated two-stage reviews on source
    - Click issues in the right-hand panel to auto-scroll the editor to that line and show the suggested refactored code.
    - Toggle to **AI Summary** and **Generated Docs** tabs to inspect and copy high-level metrics.
 6. Click **History** in the top navigation to see your persistent review archive, search by filename, or filter by language.
+
+---
+
+## 🚀 Cloud Deployment Guide
+
+### Deploy Backend on Render
+1. Connect your GitHub repository to [Render](https://render.com/).
+2. Create a new **Web Service** or use the included [`render.yaml`](file:///c:/Users/Aayush/OneDrive/Desktop/AI%20Code%20Review/render.yaml) blueprint.
+3. Configure the following environment variables on Render:
+   - `NODE_ENV`: `production`
+   - `PORT`: `5000` (or leave default assigned by Render)
+   - `JWT_SECRET`: Your secure secret string
+   - `FRONTEND_URL`: Your deployed Vercel URL (e.g. `https://your-app.vercel.app`) or `*`
+   - `ANTHROPIC_API_KEY`: Your Anthropic API key (optional, mock mode will run if empty)
+
+### Deploy Frontend on Vercel
+1. Connect your GitHub repository to [Vercel](https://vercel.com/).
+2. Set the **Root Directory** to `frontend`.
+3. Set the **Build Command** to `npm run build` and **Output Directory** to `dist`.
+4. Configure environment variable:
+   - `VITE_API_URL`: Your deployed Render backend API URL (e.g. `https://ai-code-review-backend.onrender.com/api`).
+5. Deploy! Single-page app routing is pre-configured via [`frontend/vercel.json`](file:///c:/Users/Aayush/OneDrive/Desktop/AI%20Code%20Review/frontend/vercel.json).
+

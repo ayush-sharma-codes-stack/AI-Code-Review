@@ -21,7 +21,7 @@ export default function Auth() {
       if (isLogin) {
         await api.login(email, password);
       } else {
-        await api.signup(name, password ? password : '', email);
+        await api.signup(name, email, password);
       }
       navigate('/');
     } catch (err) {
